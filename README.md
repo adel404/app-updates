@@ -30,8 +30,10 @@ apps/
     <app>.apk         current APK of this app
   _template/
     version.json      copy this when adding a new app
-_selftest/
-  probe.apk           not an app: a small zip used to check the hosting path serves binaries
+  _selftest/
+    probe.apk         not an app: a small zip used to check the hosting path serves binaries
+  index.html          the page at the root of the Pages site; add a row per app
+  .nojekyll           tells GitHub Pages to serve files as they are (needed for _template and _selftest)
 ```
 
 To add an app: create `apps/<app>/`, copy `apps/_template/version.json` into it, upload the
