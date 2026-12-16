@@ -1,0 +1,14 @@
+{
+  "app": "tasbihana",
+  "displayName": "Tasbihana",
+  "placeholder": true,
+  "versionCode": 0,
+  "versionName": "0.0.0",
+  "minSupportedVersionCode": 1,
+  "mandatory": false,
+  "apkUrl": "https://adel404.github.io/app-updates/apps/tasbihana/tasbihana.apk",
+  "apkSizeBytes": 0,
+  "sha256": "",
+  "releaseNotes": "Placeholder file. Replace it with the real version entry when the first Tasbihana APK is published.",
+  "publishedAt": "2026-12-16T22:00:00Z"
+}
