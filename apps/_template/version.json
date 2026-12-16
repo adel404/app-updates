@@ -1,0 +1,13 @@
+{
+  "app": "<app-id>",
+  "displayName": "<App name>",
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "minSupportedVersionCode": 1,
+  "mandatory": false,
+  "apkUrl": "https://adel404.github.io/app-updates/apps/<app-id>/<app-id>.apk",
+  "apkSizeBytes": 0,
+  "sha256": "<sha256 of the apk file>",
+  "releaseNotes": "What changed in this version.",
+  "publishedAt": "2026-12-16T00:00:00Z"
+}
