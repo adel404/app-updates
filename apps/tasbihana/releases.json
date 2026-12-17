@@ -2,6 +2,15 @@
   "app": "tasbihana",
   "releases": [
     {
+      "versionCode": 49,
+      "versionName": "3.29",
+      "publishedAt": "2026-12-17T18:18:57Z",
+      "apkSizeBytes": 7302619,
+      "apkUrl": "https://adel404.github.io/app-updates/apps/tasbihana/tasbihana-v3.29.apk",
+      "sha256": "14b6dcd3a218ed62610e1ed5b9a243876f21c56eddb880cefe6777306ecdd315",
+      "releaseNotes": ""
+    },
+    {
       "versionCode": 48,
       "versionName": "3.28",
       "publishedAt": "2026-12-17T17:14:25Z",
