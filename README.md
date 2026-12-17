@@ -103,6 +103,22 @@ A file with `versionCode` 0 is a stub: no app should offer an update from it.
 | `icon` | File name inside the app folder, default `icon.png`. |
 | `downloads` | Optional number used by the "most downloaded" sort. Set it by hand, or later from a counter. |
 | `hidden` | `true` keeps the app out of the store listing while its page still works. |
+| `section` | `bahr` for Adel's own apps (gold identity, shown first), `picks` for curated open-source apps. Missing means `bahr`. |
+| `license` | Open-source apps only: the license name, e.g. `GPL-3.0-or-later`. Shown on the card and on the app page. |
+| `source` | Open-source apps only: link to the source code. |
+| `website` | Official page of the project. Shown on the app page. |
+| `fdroid` | The app's F-Droid page, used when there is no other official page. |
+| `antiFeatures` | Optional list copied from F-Droid (e.g. `NonFreeNet`), kept for reference. |
+| `apkUpstream` | Where the APK came from before it was hosted here (e.g. the F-Droid download URL). |
+
+## The two store sections
+
+The home page has a section switcher above the categories:
+
+- **برامج البحر** — Adel's own apps. Gold card identity, a `من البحر` badge, and they always come first in the "الكل" view. The section shows a friendly empty state until the first app lands there.
+- **برامج هتفيدك** — curated open-source apps. Each card carries a `مفتوح المصدر` badge and its license, and each app page shows the original developer, the license, the official page and the source code link.
+
+An app joins a section only through its `app.json` `section` field; nothing in the code changes when apps are added.
 
 ## Scale
 
