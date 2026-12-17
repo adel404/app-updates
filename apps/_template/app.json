@@ -1,0 +1,11 @@
+{
+  "id": "<app-id>",
+  "name": "<اسم التطبيق>",
+  "description": "<سطرين وصف قصير للتطبيق يظهر في الكروت وفي صفحته>",
+  "category": "<التصنيف>",
+  "developer": "<اسم المطور>",
+  "developerId": "<developer-slug>",
+  "icon": "icon.png",
+  "downloads": 0,
+  "hidden": false
+}

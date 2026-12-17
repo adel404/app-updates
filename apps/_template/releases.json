@@ -1,0 +1,13 @@
+{
+  "app": "<app-id>",
+  "releases": [
+    {
+      "versionCode": 1,
+      "versionName": "1.0.0",
+      "publishedAt": "2026-12-17T00:00:00Z",
+      "apkSizeBytes": 0,
+      "apkUrl": "apps/<app-id>/<app-id>.apk",
+      "releaseNotes": "أول إصدار."
+    }
+  ]
+}
