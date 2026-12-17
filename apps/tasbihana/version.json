@@ -1,14 +1,14 @@
 {
   "app": "tasbihana",
   "displayName": "تسبيحانة",
-  "versionCode": 43,
-  "versionName": "3.23",
+  "versionCode": 45,
+  "versionName": "3.25",
   "minSupportedVersionCode": 1,
   "mandatory": false,
   "apkUrl": "https://adel404.github.io/app-updates/apps/tasbihana/tasbihana.apk",
-  "apkSizeBytes": 7297540,
-  "sha256": "d1f75e79d38af49a02eda95edd3383f7fdf90ecd0e11102de53e414a5ef3dd23",
-  "releaseNotes": "- سطر «٠ من ٣٣» بقى ظاهر تحت الحلقة\n- الحلقة والرقم بقوا متجاوبين مع حجم الشاشة\n- الشرائح وكروت الإحصاء بقوا أوضح وأقل زحمة\n- إصلاح خط المصحف",
-  "publishedAt": "2026-12-17T16:04:20Z",
+  "apkSizeBytes": 7298349,
+  "sha256": "fe5f758f541a81d812c3475f636952b2e9125b4806d0391047cd8481a9df1584",
+  "releaseNotes": "",
+  "publishedAt": "2026-12-17T16:33:57Z",
   "packageName": "com.adlmsr.tasbihana"
 }
