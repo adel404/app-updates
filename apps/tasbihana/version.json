@@ -1,14 +1,14 @@
 {
   "app": "tasbihana",
   "displayName": "تسبيحانة",
-  "versionCode": 45,
-  "versionName": "3.25",
+  "versionCode": 48,
+  "versionName": "3.28",
   "minSupportedVersionCode": 1,
   "mandatory": false,
-  "apkUrl": "https://adel404.github.io/app-updates/apps/tasbihana/tasbihana-v3.25.apk",
-  "apkSizeBytes": 7298349,
-  "sha256": "fe5f758f541a81d812c3475f636952b2e9125b4806d0391047cd8481a9df1584",
-  "releaseNotes": "- إصلاح التنقل بين السور: السورة الجاية والسابقة بقت شغالة\n- إصلاح تراكب اختيار الهدف مع الشرائح وسطر «المس السبحة للعدّ»\n- الحلقة والرقم بقوا متجاوبين مع حجم الشاشة\n- الشرائح وكروت الإحصاء بقوا أوضح وأقل زحمة\n- إصلاح خط المصحف",
-  "publishedAt": "2026-12-17T16:33:57Z",
+  "apkUrl": "https://adel404.github.io/app-updates/apps/tasbihana/tasbihana-v3.28.apk",
+  "apkSizeBytes": 7302203,
+  "sha256": "9c12523c4babf19750ed80a720094687f88d8450c174267dead0322b1fd66bc2",
+  "releaseNotes": "- اختيار مكان المواقيت في الأذان: موقعك بالـGPS أو مدينة تختارها\n- شريط تحديث في الواجهة يظهر لما يكون فيه نسخة أحدث ويفضل لحد ما تحدّث\n- الأذان بيعيد ضبط منبّهاته فورًا لما تغيّر المكان\n- إصلاح تراكب في الشاشات الصغيرة",
+  "publishedAt": "2026-12-17T17:14:25Z",
   "packageName": "com.adlmsr.tasbihana"
 }

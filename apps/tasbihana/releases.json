@@ -2,6 +2,15 @@
   "app": "tasbihana",
   "releases": [
     {
+      "versionCode": 48,
+      "versionName": "3.28",
+      "publishedAt": "2026-12-17T17:14:25Z",
+      "apkSizeBytes": 7302203,
+      "apkUrl": "https://adel404.github.io/app-updates/apps/tasbihana/tasbihana-v3.28.apk",
+      "sha256": "9c12523c4babf19750ed80a720094687f88d8450c174267dead0322b1fd66bc2",
+      "releaseNotes": "- اختيار مكان المواقيت في الأذان: موقعك بالـGPS أو مدينة تختارها\n- شريط تحديث في الواجهة يظهر لما يكون فيه نسخة أحدث ويفضل لحد ما تحدّث\n- الأذان بيعيد ضبط منبّهاته فورًا لما تغيّر المكان\n- إصلاح تراكب في الشاشات الصغيرة"
+    },
+    {
       "versionCode": 45,
       "versionName": "3.25",
       "publishedAt": "2026-12-17T16:33:57Z",
