@@ -1,11 +1,10 @@
 'use strict';
 /* متجر البحر — store logic
-   Every app lives in its own folder under apps/<id>/ :
-     app.json       display data (name, description, category, developer, icon, downloads)
-     version.json   the current version (read by the apps themselves)
-     releases.json  version history (optional)
-     <id>.apk       the current APK
-   The only shared file is apps/index.json, a list of app ids. */
+   apps/<id>/app.json      display data (+ section, license, developer, source, website)
+   apps/<id>/version.json  the current version, read by the apps themselves
+   apps/<id>/releases.json version history (optional)
+   apps/index.json         the list of app ids
+   Sections: "bahr" = Adel's own apps, "picks" = curated open-source apps. */
 
 const DEFAULT_ICON = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
@@ -18,24 +17,17 @@ const DEFAULT_ICON = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   '</svg>'
 );
 
-/* ---------- small helpers ---------- */
 function escapeHtml(value) {
   return String(value == null ? '' : value)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-
 function normalize(value) {
   return String(value == null ? '' : value)
     .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
 }
-
 function formatBytes(bytes) {
   const n = Number(bytes) || 0;
   if (n <= 0) return '—';
@@ -44,14 +36,12 @@ function formatBytes(bytes) {
   const mb = n / (1024 * 1024);
   return (mb >= 100 ? mb.toFixed(0) : mb.toFixed(1)).replace(/\.0$/, '') + ' ميجابايت';
 }
-
 function formatCount(n) {
   const v = Number(n) || 0;
   if (v < 1000) return String(v);
   if (v < 1000000) return (v / 1000).toFixed(v < 10000 ? 1 : 0).replace(/\.0$/, '') + ' ألف';
   return (v / 1000000).toFixed(1).replace(/\.0$/, '') + ' مليون';
 }
-
 function formatDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -60,15 +50,12 @@ function formatDate(iso) {
     return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
   } catch (e) { return d.toISOString().slice(0, 10); }
 }
-
 async function getJSON(path) {
   const sep = path.indexOf('?') === -1 ? '?' : '&';
   const res = await fetch(path + sep + 'v=' + Date.now(), { cache: 'no-store' });
   if (!res.ok) throw new Error(path + ' -> ' + res.status);
   return res.json();
 }
-
-/* run async work over a list with a concurrency cap, so 50+ apps do not flood the network */
 async function pool(items, limit, worker) {
   const out = new Array(items.length);
   let next = 0;
@@ -86,7 +73,6 @@ async function pool(items, limit, worker) {
   return out;
 }
 
-/* ---------- data ---------- */
 async function loadIndex() {
   try {
     const data = await getJSON('apps/index.json');
@@ -94,12 +80,8 @@ async function loadIndex() {
     return ids.filter(function (x) { return typeof x === 'string' && x; });
   } catch (e) { return []; }
 }
-function loadMeta(id) {
-  return getJSON('apps/' + encodeURIComponent(id) + '/app.json').catch(function () { return null; });
-}
-function loadVersion(id) {
-  return getJSON('apps/' + encodeURIComponent(id) + '/version.json').catch(function () { return null; });
-}
+function loadMeta(id) { return getJSON('apps/' + encodeURIComponent(id) + '/app.json').catch(function () { return null; }); }
+function loadVersion(id) { return getJSON('apps/' + encodeURIComponent(id) + '/version.json').catch(function () { return null; }); }
 async function loadReleases(id) {
   try {
     const data = await getJSON('apps/' + encodeURIComponent(id) + '/releases.json');
@@ -109,9 +91,8 @@ async function loadReleases(id) {
   } catch (e) { return []; }
 }
 
-function isPublished(version) {
-  return !!(version && !version.placeholder && Number(version.versionCode) > 0);
-}
+function sectionOf(meta) { return meta && meta.section === 'picks' ? 'picks' : 'bahr'; }
+function isPublished(version) { return !!(version && !version.placeholder && Number(version.versionCode) > 0); }
 function iconOf(meta, id) {
   const file = (meta && meta.icon) || 'icon.png';
   return 'apps/' + encodeURIComponent(id) + '/' + String(file).replace(/^\/+/, '');
@@ -126,33 +107,48 @@ function devSlug(meta) {
   if (!meta.developer) return '';
   return normalize(meta.developer).replace(/\s+/g, '-');
 }
+function shortLicense(lic) {
+  const s = String(lic || '').trim();
+  if (!s) return '';
+  return s.replace(/-or-later$/, '').replace(/-only$/, '');
+}
+function hostOf(url) {
+  try { return new URL(url).host.replace(/^www\./, ''); } catch (e) { return String(url || ''); }
+}
 
-/* ---------- cards ---------- */
 function cardHtml(app) {
   const v = app.version;
+  const isBahr = app.section === 'bahr';
   const badge = isPublished(v) ? 'الإصدار ' + escapeHtml(v.versionName || v.versionCode) : (v ? 'قريباً' : '…');
   const dl = Number(app.downloads) > 0 ? formatCount(app.downloads) + ' تحميل' : '';
+  const lic = !isBahr && app.license ? shortLicense(app.license) : '';
   return '' +
-    '<a class="card" href="app.html?id=' + encodeURIComponent(app.id) + '">' +
+    '<a class="card' + (isBahr ? ' bahr' : '') + '" href="app.html?id=' + encodeURIComponent(app.id) + '">' +
       '<div class="card-top">' +
         '<img class="card-icon" src="' + escapeHtml(app.icon) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=DEFAULT_ICON">' +
-        '<div><span class="cat">' + escapeHtml(app.category) + '</span>' +
-        '<h3>' + escapeHtml(app.name) + '</h3>' +
-        '<p>' + escapeHtml(app.description) + '</p></div>' +
+        '<div>' +
+          '<div class="card-tags">' +
+            '<span class="cat">' + escapeHtml(app.category) + '</span>' +
+            (isBahr ? '<span class="tag tag-bahr">من البحر</span>' : '<span class="tag tag-os">مفتوح المصدر</span>') +
+          '</div>' +
+          '<h3>' + escapeHtml(app.name) + '</h3>' +
+          '<p>' + escapeHtml(app.description) + '</p>' +
+        '</div>' +
       '</div>' +
       '<div class="card-foot">' +
         '<span class="badge' + (isPublished(v) ? '' : ' soft') + '">' + badge + '</span>' +
+        (lic ? '<span class="lic">' + escapeHtml(lic) + '</span>' : '') +
         (dl ? '<span class="card-dl">' + escapeHtml(dl) + '</span>' : '') +
       '</div>' +
     '</a>';
 }
 
-/* ---------- home ---------- */
 async function initHome() {
   const grid = document.getElementById('grid');
   const emptyEl = document.getElementById('empty');
   const chipsEl = document.getElementById('cats');
   const sortEl = document.getElementById('sort');
+  const sectionsEl = document.getElementById('sections');
   const q = document.getElementById('q');
   const statsEl = document.getElementById('stats');
   const countEl = document.getElementById('count');
@@ -161,20 +157,44 @@ async function initHome() {
 
   const ids = await loadIndex();
   let items = [];
+  let activeSection = 'all';
   let activeCat = '*';
   let query = '';
   let sort = 'newest';
+
+  function emptyCopy() {
+    if (activeSection === 'bahr') return {
+      title: 'لسه مفيش برامج من البحر',
+      text: 'تسبيحانة وأول تطبيق من صنعنا هينزل هنا قريب إن شاء الله. لحد ساعتها، بص على برامج هتفيدك.',
+      cta: '<button class="btn btn-ghost" data-goto="picks">شوف برامج هتفيدك</button>'
+    };
+    if (activeSection === 'picks') return {
+      title: 'قايمة برامج هتفيدك بتتجهز',
+      text: 'بنختار تطبيقات مفتوحة المصدر مفيدة، وكل واحد بيظهر هنا برخصته ومطوره الأصلي.',
+      cta: ''
+    };
+    return {
+      title: 'المتجر لسه فاضي',
+      text: 'أول تطبيق هينزل هنا قريب إن شاء الله. كل تطبيق بيوصلك بملف إصدار ورابط تحميل ثابت.',
+      cta: ''
+    };
+  }
 
   function render() {
     const qn = normalize(query);
     let shown = items.filter(function (it) {
       if (it.hidden) return false;
+      if (activeSection !== 'all' && it.section !== activeSection) return false;
       if (activeCat !== '*' && it.category !== activeCat) return false;
       if (!qn) return true;
       return normalize(it.name + ' ' + it.description + ' ' + it.category + ' ' + (it.developer || '')).indexOf(qn) !== -1;
     });
 
     shown = shown.slice().sort(function (a, b) {
+      if (activeSection === 'all') {
+        const s = (a.section === 'bahr' ? 0 : 1) - (b.section === 'bahr' ? 0 : 1);
+        if (s) return s;
+      }
       if (sort === 'downloads') {
         const d = (Number(b.downloads) || 0) - (Number(a.downloads) || 0);
         if (d) return d;
@@ -188,20 +208,25 @@ async function initHome() {
 
     if (countEl) countEl.textContent = shown.length ? shown.length + ' ' + (shown.length === 1 ? 'تطبيق' : 'تطبيقات') : '';
 
-    if (!items.length) {
+    if (!shown.length) {
       grid.innerHTML = '';
-      if (emptyEl) emptyEl.hidden = false;
+      const c = emptyCopy();
+      emptyEl.hidden = false;
+      emptyEl.innerHTML = '<div class="em-mark">' + waveIcon() + '</div><h3>' + escapeHtml(c.title) + '</h3><p>' + escapeHtml(c.text) + '</p>' +
+        (c.cta ? '<p style="margin-top:1.1rem">' + c.cta + '</p>' : '');
       return;
     }
-    if (emptyEl) emptyEl.hidden = true;
-    grid.innerHTML = shown.length
-      ? shown.map(cardHtml).join('')
-      : '<div class="empty" style="grid-column:1/-1"><h3>مفيش نتايج</h3><p>جرّب كلمة تانية أو اختار تصنيف مختلف.</p></div>';
+    emptyEl.hidden = true;
+    grid.innerHTML = shown.map(cardHtml).join('');
   }
 
   function renderChips() {
     const cats = [];
-    items.forEach(function (it) { if (!it.hidden && it.category && cats.indexOf(it.category) === -1) cats.push(it.category); });
+    items.forEach(function (it) {
+      if (it.hidden) return;
+      if (activeSection !== 'all' && it.section !== activeSection) return;
+      if (it.category && cats.indexOf(it.category) === -1) cats.push(it.category);
+    });
     if (cats.length < 2) { chipsEl.innerHTML = ''; return; }
     chipsEl.innerHTML = '<button class="chip" data-cat="*" aria-pressed="' + (activeCat === '*' ? 'true' : 'false') + '">الكل</button>' +
       cats.map(function (c) {
@@ -209,7 +234,18 @@ async function initHome() {
       }).join('');
   }
 
-  /* 1) display data first, so cards show up quickly even with many apps */
+  function setSection(sec) {
+    activeSection = sec;
+    activeCat = '*';
+    if (sectionsEl) {
+      Array.prototype.forEach.call(sectionsEl.querySelectorAll('.seg'), function (b) {
+        b.setAttribute('aria-selected', String(b.getAttribute('data-section') === sec));
+      });
+    }
+    renderChips();
+    render();
+  }
+
   const metas = await pool(ids, 8, loadMeta);
   items = ids.map(function (id, i) {
     const m = metas[i] || {};
@@ -219,6 +255,8 @@ async function initHome() {
       description: m.description || '',
       category: m.category || 'تطبيقات',
       developer: m.developer || '',
+      license: m.license || '',
+      section: sectionOf(m),
       downloads: Number(m.downloads) || 0,
       hidden: !!m.hidden,
       icon: iconOf(m, id),
@@ -236,11 +274,22 @@ async function initHome() {
   renderChips();
   render();
 
-  /* 2) then the version files, so badges, dates and "newest" sorting become exact */
   const versions = await pool(items.map(function (i) { return i.id; }), 8, loadVersion);
   items.forEach(function (it, i) { it.version = versions[i]; });
   render();
 
+  if (sectionsEl) {
+    sectionsEl.addEventListener('click', function (ev) {
+      const btn = ev.target.closest('.seg');
+      if (btn) setSection(btn.getAttribute('data-section'));
+    });
+  }
+  if (emptyEl) {
+    emptyEl.addEventListener('click', function (ev) {
+      const b = ev.target.closest('[data-goto]');
+      if (b) setSection(b.getAttribute('data-goto'));
+    });
+  }
   chipsEl.addEventListener('click', function (ev) {
     const btn = ev.target.closest('.chip');
     if (!btn) return;
@@ -250,7 +299,6 @@ async function initHome() {
     });
     render();
   });
-
   if (sortEl) {
     sortEl.addEventListener('click', function (ev) {
       const btn = ev.target.closest('.chip');
@@ -262,7 +310,6 @@ async function initHome() {
       render();
     });
   }
-
   if (q) {
     q.addEventListener('input', function () { query = q.value; render(); });
     q.addEventListener('keydown', function (ev) {
@@ -271,7 +318,6 @@ async function initHome() {
   }
 }
 
-/* ---------- one app ---------- */
 async function loadAppBundle(id) {
   const out = await pool(['meta', 'version'], 2, function (what) {
     return what === 'meta' ? loadMeta(id) : loadVersion(id);
@@ -290,10 +336,12 @@ async function initApp() {
 
   const meta = b.meta || {};
   const version = b.version;
+  const isBahr = sectionOf(meta) === 'bahr';
   const name = meta.name || (version && version.displayName) || id;
   const description = meta.description || (version && version.description) || '';
   const category = meta.category || 'تطبيقات';
   const developer = meta.developer || '';
+  const license = meta.license || (version && version.license) || '';
   const downloads = Number(meta.downloads) || 0;
   const published = isPublished(version);
   const href = apkHref(id, version);
@@ -304,16 +352,38 @@ async function initApp() {
     ? '<a class="btn btn-gold" href="' + escapeHtml(href) + '" download>' + downloadIcon() + 'تحميل التطبيق</a>'
     : '<a class="btn btn-gold" aria-disabled="true">' + downloadIcon() + 'التحميل قريباً</a>';
 
-  const devLink = developer
-    ? '<a href="developer.html?id=' + encodeURIComponent(devSlug(meta)) + '">' + escapeHtml(developer) + '</a>'
-    : '—';
+  const badge = isBahr
+    ? '<span class="hero-badge tag-bahr">من برامج البحر</span>'
+    : '<span class="hero-badge tag-os">مفتوح المصدر</span>';
+
+  const banner = isBahr
+    ? '<div class="bahr-banner">' + waveIcon() + '<span>تطبيق من صنع فريق البحر.</span></div>'
+    : '<div class="os-banner"><span class="tag tag-os">مفتوح المصدر</span>' +
+        (license ? '<span>الرخصة: <b>' + escapeHtml(license) + '</b></span>' : '') +
+        (developer ? '<span>المطور الأصلي: <b>' + escapeHtml(developer) + '</b></span>' : '') +
+      '</div>';
+
+  const rows = [];
+  if (!isBahr) {
+    if (developer) rows.push('<dt>المطور الأصلي</dt><dd><a href="developer.html?id=' + encodeURIComponent(devSlug(meta)) + '">' + escapeHtml(developer) + '</a></dd>');
+    if (license) rows.push('<dt>الرخصة</dt><dd>' + escapeHtml(license) + '</dd>');
+    const site = meta.website || meta.fdroid || '';
+    if (site) rows.push('<dt>الصفحة الرسمية</dt><dd><a href="' + escapeHtml(site) + '" target="_blank" rel="noopener">' + escapeHtml(hostOf(site)) + '</a></dd>');
+    if (meta.source) rows.push('<dt>الكود المصدري</dt><dd><a href="' + escapeHtml(meta.source) + '" target="_blank" rel="noopener">' + escapeHtml(hostOf(meta.source)) + '</a></dd>');
+    if (meta.fdroid) rows.push('<dt>على F-Droid</dt><dd><a href="' + escapeHtml(meta.fdroid) + '" target="_blank" rel="noopener">f-droid.org</a></dd>');
+  }
+  rows.push('<dt>كود الإصدار</dt><dd>' + escapeHtml(published ? version.versionCode : '—') + '</dd>');
+  rows.push('<dt>الملف</dt><dd>' + escapeHtml(id + '.apk') + '</dd>');
+  rows.push('<dt>الرابط</dt><dd><a href="' + escapeHtml(href) + '">' + escapeHtml(href.replace(/^https?:\/\//, '')) + '</a></dd>');
+  if (published && version.sha256) rows.push('<dt>SHA-256</dt><dd>' + escapeHtml(version.sha256) + '</dd>');
+  rows.push('<dt>ملف الإصدار</dt><dd><a href="apps/' + encodeURIComponent(id) + '/version.json">version.json</a></dd>');
 
   root.innerHTML = '' +
     '<nav class="crumbs"><a href="./">متجر البحر</a> <span aria-hidden="true">›</span> ' + escapeHtml(name) + '</nav>' +
     '<section class="app-hero">' +
       '<img class="icon" src="' + escapeHtml(iconOf(meta, id)) + '" alt="" onerror="this.onerror=null;this.src=DEFAULT_ICON">' +
       '<div>' +
-        '<span class="cat">' + escapeHtml(category) + '</span>' +
+        '<div class="card-tags"><span class="cat">' + escapeHtml(category) + '</span>' + badge + '</div>' +
         '<h1>' + escapeHtml(name) + '</h1>' +
         '<p class="desc">' + escapeHtml(description) + '</p>' +
       '</div>' +
@@ -336,15 +406,9 @@ async function initApp() {
         '</div>' +
       '</section>' +
       '<section class="panel">' +
-        '<h2>تفاصيل تقنية</h2>' +
-        '<dl class="kv">' +
-          '<dt>المطور</dt><dd>' + devLink + '</dd>' +
-          '<dt>كود الإصدار</dt><dd>' + escapeHtml(published ? version.versionCode : '—') + '</dd>' +
-          '<dt>الملف</dt><dd>' + escapeHtml(id + '.apk') + '</dd>' +
-          '<dt>الرابط</dt><dd><a href="' + escapeHtml(href) + '">' + escapeHtml(href.replace(/^https?:\/\//, '')) + '</a></dd>' +
-          (published && version.sha256 ? '<dt>SHA-256</dt><dd>' + escapeHtml(version.sha256) + '</dd>' : '') +
-          '<dt>ملف الإصدار</dt><dd><a href="apps/' + encodeURIComponent(id) + '/version.json">version.json</a></dd>' +
-        '</dl>' +
+        '<h2>عن التطبيق</h2>' +
+        banner +
+        '<dl class="kv">' + rows.join('') + '</dl>' +
       '</section>' +
     '</div>';
 }
@@ -352,14 +416,12 @@ async function initApp() {
 function metaCell(label, value) {
   return '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>';
 }
-
 function renderMissing(root, title, text) {
   root.innerHTML = '<div class="empty"><div class="em-mark">' + waveIcon() + '</div>' +
     '<h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(text) + '</p>' +
     '<p style="margin-top:1rem"><a class="btn btn-ghost" href="./">رجوع للمتجر</a></p></div>';
 }
 
-/* ---------- releases ---------- */
 async function initReleases() {
   const root = document.getElementById('app');
   const id = new URLSearchParams(location.search).get('id') || '';
@@ -410,7 +472,6 @@ async function initReleases() {
     '</ul>';
 }
 
-/* ---------- developer page ---------- */
 async function initDeveloper() {
   const root = document.getElementById('app');
   const wanted = new URLSearchParams(location.search).get('id') || '';
@@ -429,6 +490,7 @@ async function initDeveloper() {
     apps.push({
       id: id, name: m.name || id, description: m.description || '',
       category: m.category || 'تطبيقات', developer: m.developer || '',
+      license: m.license || '', section: sectionOf(m),
       downloads: Number(m.downloads) || 0, icon: iconOf(m, id), version: versions[i]
     });
   });
@@ -447,7 +509,6 @@ async function initDeveloper() {
     '<div class="grid">' + (apps.length ? apps.map(cardHtml).join('') : '<div class="empty" style="grid-column:1/-1"><h3>مفيش تطبيقات</h3><p>لسه مفيش تطبيق منشور للمطور ده.</p></div>') + '</div>';
 }
 
-/* ---------- icons ---------- */
 function downloadIcon() {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>';
 }
@@ -455,7 +516,7 @@ function infoIcon() {
   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>';
 }
 function waveIcon() {
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="#0b4a3a" stroke-width="2" stroke-linecap="round"><path d="M3 9c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><path d="M3 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="#0b4a3a" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px;flex:0 0 auto"><path d="M3 9c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><path d="M3 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/></svg>';
 }
 
 document.addEventListener('DOMContentLoaded', function () {
