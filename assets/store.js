@@ -119,7 +119,7 @@ function hostOf(url) {
 function cardHtml(app) {
   const v = app.version;
   const isBahr = app.section === 'bahr';
-  const badge = isPublished(v) ? 'الإصدار ' + escapeHtml(v.versionName || v.versionCode) : (v ? 'قريباً' : '…');
+  const badge = isPublished(v) ? 'الإصدار <bdi>' + escapeHtml(v.versionName || v.versionCode) + '</bdi>' : (v ? 'قريباً' : '…');
   const dl = Number(app.downloads) > 0 ? formatCount(app.downloads) + ' تحميل' : '';
   const lic = !isBahr && app.license ? shortLicense(app.license) : '';
   return '' +
@@ -366,16 +366,16 @@ async function initApp() {
   const rows = [];
   if (!isBahr) {
     if (developer) rows.push('<dt>المطور الأصلي</dt><dd><a href="developer.html?id=' + encodeURIComponent(devSlug(meta)) + '">' + escapeHtml(developer) + '</a></dd>');
-    if (license) rows.push('<dt>الرخصة</dt><dd>' + escapeHtml(license) + '</dd>');
+    if (license) rows.push('<dt>الرخصة</dt><dd><bdi>' + escapeHtml(license) + '</bdi></dd>');
     const site = meta.website || meta.fdroid || '';
     if (site) rows.push('<dt>الصفحة الرسمية</dt><dd><a href="' + escapeHtml(site) + '" target="_blank" rel="noopener">' + escapeHtml(hostOf(site)) + '</a></dd>');
     if (meta.source) rows.push('<dt>الكود المصدري</dt><dd><a href="' + escapeHtml(meta.source) + '" target="_blank" rel="noopener">' + escapeHtml(hostOf(meta.source)) + '</a></dd>');
     if (meta.fdroid) rows.push('<dt>على F-Droid</dt><dd><a href="' + escapeHtml(meta.fdroid) + '" target="_blank" rel="noopener">f-droid.org</a></dd>');
   }
-  rows.push('<dt>كود الإصدار</dt><dd>' + escapeHtml(published ? version.versionCode : '—') + '</dd>');
-  rows.push('<dt>الملف</dt><dd>' + escapeHtml(id + '.apk') + '</dd>');
+  rows.push('<dt>كود الإصدار</dt><dd><bdi>' + escapeHtml(published ? version.versionCode : '—') + '</bdi></dd>');
+  rows.push('<dt>الملف</dt><dd><bdi>' + escapeHtml(id + '.apk') + '</bdi></dd>');
   rows.push('<dt>الرابط</dt><dd><a href="' + escapeHtml(href) + '">' + escapeHtml(href.replace(/^https?:\/\//, '')) + '</a></dd>');
-  if (published && version.sha256) rows.push('<dt>SHA-256</dt><dd>' + escapeHtml(version.sha256) + '</dd>');
+  if (published && version.sha256) rows.push('<dt>SHA-256</dt><dd><bdi>' + escapeHtml(version.sha256) + '</bdi></dd>');
   rows.push('<dt>ملف الإصدار</dt><dd><a href="apps/' + encodeURIComponent(id) + '/version.json">version.json</a></dd>');
 
   root.innerHTML = '' +
@@ -414,7 +414,7 @@ async function initApp() {
 }
 
 function metaCell(label, value) {
-  return '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>';
+  return '<div><dt>' + escapeHtml(label) + '</dt><dd><bdi>' + escapeHtml(value) + '</bdi></dd></div>';
 }
 function renderMissing(root, title, text) {
   root.innerHTML = '<div class="empty"><div class="em-mark">' + waveIcon() + '</div>' +
@@ -461,7 +461,7 @@ async function initReleases() {
         const notes = r.releaseNotes ? escapeHtml(r.releaseNotes) : 'مفيش ملاحظات مكتوبة.';
         return '<li class="release">' +
           '<div class="release-head">' +
-            '<h3>الإصدار ' + escapeHtml(r.versionName || String(code)) + '</h3>' +
+            '<h3>الإصدار <bdi>' + escapeHtml(r.versionName || String(code)) + '</bdi></h3>' +
             (isCurrent ? '<span class="current-pill">الحالي</span>' : '') +
             '<span class="release-meta">' + escapeHtml(formatDate(r.publishedAt)) + (size !== '—' ? ' · ' + escapeHtml(size) : '') + '</span>' +
           '</div>' +
