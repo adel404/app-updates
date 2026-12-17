@@ -1,0 +1,14 @@
+{
+  "app": "tasbihana",
+  "releases": [
+    {
+      "versionCode": 25,
+      "versionName": "3.5",
+      "publishedAt": "2026-12-17T11:00:00Z",
+      "apkSizeBytes": 6966984,
+      "apkUrl": "https://adel404.github.io/app-updates/apps/tasbihana/tasbihana.apk",
+      "sha256": "8fb2004a69f2ad08d527b845424ea99422021975009949a660521a818b20b0e1",
+      "releaseNotes": "الإصدار 3.5 — أول نسخة على متجر البحر."
+    }
+  ]
+}
