@@ -1,78 +1,129 @@
-# app-updates
+# متجر البحر — app store and over-the-air updates
 
-Public host for over-the-air (OTA) updates of Adel's Android apps, without Google Play.
-Every app gets a stable, public, no-authentication URL for its version file and its APK.
-Nothing here is secret: these files are meant to be read by any installed copy of the app.
+Public store and OTA update host for Adel's Android apps, without Google Play.
+Nothing here is secret: the store pages are public, and installed apps read the version files to check for updates.
+
+- Store: https://adel404.github.io/app-updates/
+- Repository: https://github.com/adel404/app-updates
 
 ## URLs for one app
 
-Replace `<app>` with the app id (lowercase, letters and digits, e.g. `tasbihana`):
+Replace `<app>` with the app id (lowercase letters and digits, e.g. `tasbihana`):
 
 | What | URL |
 | --- | --- |
-| Version JSON | `https://adel404.github.io/app-updates/apps/<app>/version.json` |
+| App page | `https://adel404.github.io/app-updates/app.html?id=<app>` |
+| Release history | `https://adel404.github.io/app-updates/releases.html?id=<app>` |
+| Version JSON (read by the app) | `https://adel404.github.io/app-updates/apps/<app>/version.json` |
 | APK | `https://adel404.github.io/app-updates/apps/<app>/<app>.apk` |
 
-Raw fallback, if GitHub Pages is ever unavailable (same files, same branch):
+Raw fallback if GitHub Pages is ever unavailable (same files, same branch):
 
 - `https://raw.githubusercontent.com/adel404/app-updates/main/apps/<app>/version.json`
 - `https://raw.githubusercontent.com/adel404/app-updates/main/apps/<app>/<app>.apk`
 
-The APK file name never changes: a new release overwrites it, so the URL in an app
-never needs to change. The version JSON always describes whatever APK is at that URL.
+The APK file name never changes: a new release overwrites it, so the URL inside an app never changes.
+The version JSON always describes whatever APK sits at that URL.
 
-## Layout
+## How the store is built
+
+Every app owns a folder. Adding an app means adding files, not touching code:
 
 ```
 apps/
+  index.json          the list of app ids the store shows
   <app>/
-    version.json      current version of this app
-    <app>.apk         current APK of this app
-  _template/
-    version.json      copy this when adding a new app
-  _selftest/
-    probe.apk         not an app: a small zip used to check the hosting path serves binaries
-  index.html          the page at the root of the Pages site; add a row per app
-  .nojekyll           tells GitHub Pages to serve files as they are (needed for _template and _selftest)
+    app.json          display data: name, description, category, developer, icon, downloads
+    version.json      the current version, read by the app itself
+    releases.json     version history, shown on the release page
+    <app>.apk         the current APK
+    icon.png          the app icon (or any file named in app.json "icon")
+  _template/          copy this folder to start a new app
+_selftest/
+  probe.apk           not an app: a small zip that checks .apk files are served publicly
+assets/               store styles and logic (style.css, store.js)
+index.html            store home: search, categories, sorting
+app.html              one app page
+releases.html         release history for one app
+developer.html        every app from one developer
+.nojekyll             tells GitHub Pages to serve files as they are
 ```
 
-To add an app: create `apps/<app>/`, copy `apps/_template/version.json` into it, upload the
-APK as `apps/<app>/<app>.apk`.
+### Adding an app
 
-## version.json fields
+1. Copy `apps/_template/` to `apps/<app>/`.
+2. Fill `app.json` (name, description, category, developer, downloads).
+3. Fill `version.json` with the real version numbers, the APK size and its SHA-256.
+4. Put the first release in `releases.json`.
+5. Upload the APK as `apps/<app>/<app>.apk` and the icon as `apps/<app>/icon.png`.
+6. Add the app id to `apps/index.json`.
+7. Wait about a minute for Pages to rebuild, and up to 10 minutes for the CDN cache to expire.
 
-| Field | Meaning |
-| --- | --- |
-| `app` | App id, must match the folder name. |
-| `displayName` | Name shown to the user. |
-| `versionCode` | Integer, must go up with every release. The app compares this with its own versionCode. |
-| `versionName` | Human readable version, e.g. `1.2.0`. |
-| `minSupportedVersionCode` | Optional: below this installed version the app should force the update. |
-| `mandatory` | Optional: `true` means the app should not let the user skip the update. |
-| `apkUrl` | Absolute URL of the APK. |
-| `apkSizeBytes` | Size of the APK, for a progress bar and a sanity check. |
-| `sha256` | SHA-256 of the APK file, so the app can refuse a corrupted or swapped download. |
-| `releaseNotes` | Short text shown in the update dialog. |
-| `publishedAt` | ISO-8601 UTC timestamp. |
-| `placeholder` | `true` only on stub files that carry no real release. Never set it on a real one. |
+### Publishing a new version
 
-A file with `versionCode` 0 is a stub: no app should offer an update from it.
-
-## Publishing a new version
-
-1. Upload the new APK as `apps/<app>/<app>.apk`, replacing the old one.
-2. Update `apps/<app>/version.json`: `versionCode`, `versionName`, `apkSizeBytes`, `sha256`, `releaseNotes`, `publishedAt`. Remove `placeholder` if it is there.
-3. Wait about a minute for GitHub Pages to rebuild, and up to 10 minutes for the CDN cache to expire.
-
-Get the size and hash:
+1. Upload the new APK over `apps/<app>/<app>.apk`.
+2. Update `apps/<app>/version.json`: `versionCode`, `versionName`, `apkSizeBytes`, `sha256`, `releaseNotes`, `publishedAt`.
+3. Add the same entry to the top of `releases.json` (leave `apkUrl` out if you did not keep that version's APK).
+4. Update `downloads` in `app.json` if you are tracking it by hand.
 
 ```bash
 stat -c %s myapp.apk
 sha256sum myapp.apk
 ```
 
-Limits: a single file in a repository must stay under 100 MB (keep APKs under 50 MB), and a
-GitHub Pages site is limited to 1 GB. Old APKs are not kept, only the current one.
+## version.json fields
+
+| Field | Meaning |
+| --- | --- |
+| `app` | App id, must match the folder name. |
+| `displayName` | Name used when `app.json` is missing. |
+| `versionCode` | Integer, must go up with every release. The app compares this with its own versionCode. |
+| `versionName` | Human readable version, e.g. `1.2.0`. |
+| `minSupportedVersionCode` | Optional: below this installed version the app should force the update. |
+| `mandatory` | Optional: `true` means the app should not let the user skip the update. |
+| `apkUrl` | Absolute or site-relative URL of the APK. |
+| `apkSizeBytes` | Size of the APK, used by the store and for a download progress bar. |
+| `sha256` | SHA-256 of the APK, so the app can refuse a corrupted or swapped download. |
+| `releaseNotes` | Short text shown in the update dialog and on the app page. |
+| `publishedAt` | ISO-8601 UTC timestamp. |
+| `placeholder` | `true` only on stub files that carry no real release. Never set it on a real one. |
+
+A file with `versionCode` 0 is a stub: no app should offer an update from it.
+
+## app.json fields
+
+| Field | Meaning |
+| --- | --- |
+| `id` | App id, must match the folder name. |
+| `name` | Name shown in the store. |
+| `description` | Two lines, shown on the card and on the app page. |
+| `category` | One word, becomes a filter chip on the home page. |
+| `developer` | Display name of the developer. |
+| `developerId` | Short slug for the developer page, e.g. `adel`. |
+| `icon` | File name inside the app folder, default `icon.png`. |
+| `downloads` | Optional number used by the "most downloaded" sort. Set it by hand, or later from a counter. |
+| `hidden` | `true` keeps the app out of the store listing while its page still works. |
+
+## Scale
+
+The home page reads `apps/index.json`, then one small `app.json` per app with a concurrency cap of 8, renders the cards, then fills in the version badges. That keeps 50+ apps fast: no single large catalogue file to download, and no code change when an app is added. Each app is two or three small JSON files plus its APK.
+
+## Limits worth knowing
+
+- A single file in a repository must stay under 100 MB (keep APKs under 50 MB), and a GitHub Pages site is limited to 1 GB.
+- Pages serves through a CDN with a 10 minute cache, so a fresh publish can take up to 10 minutes to show everywhere.
+- Only the current APK is kept unless old versions are also uploaded to `apps/<app>/releases/`.
+- The `downloads` number is manual. Real per-download counting needs a small counter service (for example a Cloudflare Worker in front of the APK URL).
+
+## Custom domain (apps.bahr.today)
+
+Not configured yet. To do it: in the DNS panel of `bahr.today` (the domain uses Name.com name servers), add
+
+```
+Type: CNAME   Host: apps   Value: adel404.github.io   TTL: default
+```
+
+Then a `CNAME` file containing `apps.bahr.today` is added to this repository and "Enforce HTTPS" is enabled in the Pages settings. Nothing on the domain should change before that.
 
 ## App side check (Kotlin)
 
@@ -106,7 +157,4 @@ fun checkForUpdate(appId: String): UpdateInfo? {
 }
 ```
 
-Compare `versionCode` with `BuildConfig.VERSION_CODE` (or `packageManager.getPackageInfo(...).longVersionCode`),
-and when it is larger, show the dialog and hand `apkUrl` to a download manager. Android also needs
-`<uses-permission android:name="android.permission.INTERNET" />` and, to launch the installer,
-`FileProvider` plus `ACTION_VIEW` with `application/vnd.android.package-archive`.
+Compare `versionCode` with `BuildConfig.VERSION_CODE` (or `packageManager.getPackageInfo(...).longVersionCode`), and when it is larger, show the dialog and hand `apkUrl` to a download manager. Android also needs `<uses-permission android:name="android.permission.INTERNET" />` and, to launch the installer, `FileProvider` plus `ACTION_VIEW` with `application/vnd.android.package-archive`.

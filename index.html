@@ -1,38 +1,86 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>App updates</title>
-<style>
-  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; color: #1b1f24; }
-  h1 { font-size: 1.5rem; margin-bottom: .25rem; }
-  p.lede { color: #57606a; margin-top: 0; }
-  table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; }
-  th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #d8dee4; }
-  th { font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; color: #57606a; }
-  code { background: #f6f8fa; padding: .1rem .3rem; border-radius: 4px; font-size: .9em; }
-  .muted { color: #57606a; }
-</style>
+<title>متجر البحر — تطبيقات أندرويد بتحميل مباشر</title>
+<meta name="description" content="متجر البحر: تطبيقات عربية صغيرة بتحميل مباشر، من غير حساب ومن غير متجر جوجل.">
+<meta name="theme-color" content="#05271f">
+<meta property="og:title" content="متجر البحر">
+<meta property="og:description" content="تطبيقات عربية صغيرة، تحميل مباشر، من غير حساب ومن غير متجر جوجل.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230b4a3a%27/%3E%3Cpath d=%27M10 40c6 0 6-4 12-4s6 4 12 4 6-4 12-4 6 4 12 4%27 fill=%27none%27 stroke=%27%23e8c25a%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2732%27 cy=%2724%27 r=%276%27 fill=%27none%27 stroke=%27%23e8c25a%27 stroke-width=%273.5%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
-  <h1>App updates</h1>
-  <p class="lede">Over-the-air update files for Adel's Android apps. Nothing here is secret: installed apps read these files to check for a new version and download the APK.</p>
+<body data-page="home">
 
-  <table>
-    <thead>
-      <tr><th>App</th><th>Version file</th><th>APK</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Tasbihana</td>
-        <td><a href="apps/tasbihana/version.json">version.json</a></td>
-        <td><a href="apps/tasbihana/tasbihana.apk">tasbihana.apk</a> <span class="muted">(not published yet)</span></td>
-      </tr>
-    </tbody>
-  </table>
+<header class="hero">
+  <div class="container">
+    <div class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#0b4a3a" stroke-width="2.1" stroke-linecap="round"><path d="M3 8.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><path d="M3 14.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><circle cx="12" cy="19.5" r="1.4" fill="#0b4a3a" stroke="none"/></svg></span>
+        <span><span class="brand-name">متجر البحر</span><span class="brand-sub">EL BAHR STORE</span></span>
+      </a>
+      <nav class="topnav">
+        <a href="#apps">التطبيقات</a>
+        <a href="https://github.com/adel404/app-updates" rel="noopener">المصدر</a>
+      </nav>
+    </div>
 
-  <p>Stable pattern for any app: <code>/apps/&lt;app&gt;/version.json</code> and <code>/apps/&lt;app&gt;/&lt;app&gt;.apk</code>.</p>
-  <p class="muted">How to publish a new version: see the <a href="https://github.com/adel404/app-updates#readme">README</a>. Add a row to this table when a new app starts using this host.</p>
+    <div class="hero-copy">
+      <h1>تطبيقات بحرية، <span class="gold">تحميل على طول</span></h1>
+      <p class="hero-tagline">متجر تطبيقات أندرويد بسيط: تختار التطبيق، تنزّل الأبك مباشرة، وتثبّته. من غير حساب، ومن غير ما تحتاج متجر جوجل.</p>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="بتدور على تطبيق؟ اكتب اسمه هنا" autocomplete="off" aria-label="بحث في التطبيقات">
+      </div>
+      <div class="hero-stats" id="stats"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="filters" id="cats" role="group" aria-label="التصنيفات"></div>
+
+  <div class="section-head" id="apps">
+    <h2>التطبيقات</h2>
+    <div class="head-tools">
+      <div class="sort" id="sort" role="group" aria-label="ترتيب التطبيقات">
+        <button class="chip" data-sort="newest" aria-pressed="true">الأحدث</button>
+        <button class="chip" data-sort="downloads" aria-pressed="false">الأكثر تحميلًا</button>
+        <button class="chip" data-sort="alpha" aria-pressed="false">أبجديًا</button>
+      </div>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="empty" id="empty" hidden>
+    <div class="em-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0b4a3a" stroke-width="2" stroke-linecap="round"><path d="M3 9c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><path d="M3 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/></svg>
+    </div>
+    <h3>المتجر لسه فاضي</h3>
+    <p>أول تطبيق هينزل هنا قريب إن شاء الله. كل تطبيق بيوصلك بملف إصدار ورابط تحميل ثابت، والتطبيق نفسه يقدر يعرف إن فيه نسخة جديدة.</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="container">
+    <div class="row">
+      <a class="brand" href="./" style="color:#fff">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#0b4a3a" stroke-width="2.1" stroke-linecap="round"><path d="M3 8.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><path d="M3 14.5c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><circle cx="12" cy="19.5" r="1.4" fill="#0b4a3a" stroke="none"/></svg></span>
+        <span class="brand-name">متجر البحر</span>
+      </a>
+      <div>كل تطبيق هنا ملك صاحبه · التحميل مباشر من غير وسيط</div>
+    </div>
+    <p class="fine">متجر البحر بيستضيف ملفات التطبيقات وملفات الإصدارات على GitHub Pages. الأبك ملفات أندرويد عادية، والتثبيت بيحتاج إنك تسمح بالتثبيت من مصادر غير معروفة في جهازك.</p>
+  </div>
+</footer>
+
+<script src="assets/store.js"></script>
 </body>
 </html>
