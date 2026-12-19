@@ -52,4 +52,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload mushaf-official-1441 mushaf-official-1200.zip --clobber
+        run: gh release upload mushaf-official-1441 mushaf-official-1200.zip --clobber -R adel404/app-updates
